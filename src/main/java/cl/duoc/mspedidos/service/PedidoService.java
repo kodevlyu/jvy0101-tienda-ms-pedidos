@@ -1,6 +1,7 @@
 package cl.duoc.mspedidos.service;
 
 import cl.duoc.mspedidos.client.PagosClient;
+import cl.duoc.mspedidos.event.PedidoEventPublisher;
 import cl.duoc.mspedidos.exception.RecursoNoEncontradoException;
 import cl.duoc.mspedidos.model.DetallePedido;
 import cl.duoc.mspedidos.model.Pedido;
@@ -17,13 +18,16 @@ public class PedidoService {
     private final PedidoRepository pedidoRepository;
     private final DetallePedidoRepository detallePedidoRepository;
     private final PagosClient pagosClient;
+    private final PedidoEventPublisher eventPublisher;
 
     public PedidoService(PedidoRepository pedidoRepository,
                          DetallePedidoRepository detallePedidoRepository,
-                         PagosClient pagosClient) {
+                         PagosClient pagosClient,
+                         PedidoEventPublisher eventPublisher) {
         this.pedidoRepository = pedidoRepository;
         this.detallePedidoRepository = detallePedidoRepository;
         this.pagosClient = pagosClient;
+        this.eventPublisher = eventPublisher;
     }
 
     public Pedido crear(Pedido pedido) {
@@ -40,6 +44,7 @@ public class PedidoService {
             guardado.setEstado("PAGO_NO_REGISTRADO");
             guardado = pedidoRepository.save(guardado);
         }
+        eventPublisher.publicar(guardado);
         return guardado;
     }
 
